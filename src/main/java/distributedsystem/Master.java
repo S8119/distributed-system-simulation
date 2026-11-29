@@ -28,11 +28,13 @@ public class Master
         }
 
         HashMap<Integer, Job> inProgressJobs = new HashMap<>();
+        TimeTracker slaveATime = new TimeTracker();
+        TimeTracker slaveBTime = new TimeTracker();
 
         try (ServerSocket serverSocket = new ServerSocket(portNumber))
         {
             MasterListenToClientThread masterListenToClientThread =
-                    new MasterListenToClientThread(serverSocket, inProgressJobs);
+                    new MasterListenToClientThread(serverSocket, inProgressJobs, slaveATime, slaveBTime);
             masterListenToClientThread.start();
 
             MasterListenToSlaveThread masterListenToSlaveThread =

@@ -11,11 +11,17 @@ public class MasterListenToClientThread extends Thread
 {
     private ServerSocket serverSocket;
     private HashMap<Integer, Job> inProgressJobs;
+    private TimeTracker slaveATime;
+    private TimeTracker slaveBTime;
 
-    public MasterListenToClientThread(ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs)
+    public MasterListenToClientThread(
+            ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs,
+            TimeTracker slaveATime, TimeTracker slaveBTime)
     {
         this.serverSocket = serverSocket;
         this.inProgressJobs = inProgressJobs;
+        this.slaveATime = slaveATime;
+        this.slaveBTime = slaveBTime;
     }
 
     public void run()
@@ -48,19 +54,23 @@ public class MasterListenToClientThread extends Thread
                     System.exit(1);
                 }
 
-                synchronized (inProgressJobs)
-                {
-                    Job inProgressJob = new Job(jobType, jobNumber, clientMessage);
-                    inProgressJobs.put(jobNumber, inProgressJob);
-                }
-
                 String slaveToUse = findBestSlave(jobType);
                 if (slaveToUse.equals("A"))
                 {
                     slaveAWriter.println(clientMessage);
+                    synchronized (inProgressJobs)
+                    {
+                        Job inProgressJob = new Job(jobType, jobNumber, clientMessage, "A");
+                        inProgressJobs.put(jobNumber, inProgressJob);
+                    }
                 } else if (slaveToUse.equals("B"))
                 {
                     slaveBWriter.println(clientMessage);
+                    synchronized (inProgressJobs)
+                    {
+                        Job inProgressJob = new Job(jobType, jobNumber, clientMessage, "B");
+                        inProgressJobs.put(jobNumber, inProgressJob);
+                    }
                 }
             }
         } catch (Exception e)
@@ -72,14 +82,50 @@ public class MasterListenToClientThread extends Thread
 
     private String findBestSlave(String jobType)
     {
-        // Implement logic to determine which slave to use based on job type and current load
-        // For simplicity, we can just return "A" or "B" based on some criteria
-        // This is a placeholder implementation
+        long potentialSlaveATime;
+        long potentialSlaveBTime;
+        synchronized (slaveATime)
+        {
+            potentialSlaveATime = slaveATime.getTotalTime();
+        }
+        synchronized (slaveBTime)
+        {
+            potentialSlaveBTime = slaveBTime.getTotalTime();
+        }
         if (jobType.equals("A"))
         {
+            potentialSlaveATime += Slave.OPTIMAL_JOB_PROCESS_TIME;
+            potentialSlaveBTime += Slave.REGULAR_JOB_PROCESS_TIME;
+        } else
+        {
+            potentialSlaveATime += Slave.REGULAR_JOB_PROCESS_TIME;
+            potentialSlaveBTime += Slave.OPTIMAL_JOB_PROCESS_TIME;
+        }
+        if (potentialSlaveATime <= potentialSlaveBTime)
+        {
+            synchronized (slaveATime)
+            {
+                if (jobType.equals("A"))
+                {
+                    slaveATime.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
+                } else
+                {
+                    slaveATime.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
+                }
+            }
             return "A";
         } else
         {
+            synchronized (slaveBTime)
+            {
+                if (jobType.equals("A"))
+                {
+                    slaveBTime.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
+                } else
+                {
+                    slaveBTime.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
+                }
+            }
             return "B";
         }
     }
