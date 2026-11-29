@@ -28,25 +28,25 @@ public class Master
         }
 
         HashMap<Integer, Job> inProgressJobs = new HashMap<>();
-        TimeTracker slaveATime = new TimeTracker();
-        TimeTracker slaveBTime = new TimeTracker();
+        TimeTracker timeLeftSlaveA = new TimeTracker();
+        TimeTracker timeLeftSlaveB = new TimeTracker();
 
         try (ServerSocket serverSocket = new ServerSocket(portNumber))
         {
-            MasterListenToClientThread listenToClientAThread =
-                    new MasterListenToClientThread(serverSocket, inProgressJobs, slaveATime, slaveBTime, "A");
-            MasterListenToClientThread listenToClientBThread =
-                    new MasterListenToClientThread(serverSocket, inProgressJobs, slaveATime, slaveBTime, "B");
+            MasterListenToClientThread listenToClientA =
+                    new MasterListenToClientThread(serverSocket, inProgressJobs, timeLeftSlaveA, timeLeftSlaveB, "A");
+            MasterListenToClientThread listenToClientB =
+                    new MasterListenToClientThread(serverSocket, inProgressJobs, timeLeftSlaveA, timeLeftSlaveB, "B");
 
-            MasterListenToSlaveThread listenToSlaveAThread =
+            MasterListenToSlaveThread listenToSlaveA =
                     new MasterListenToSlaveThread(serverSocket, inProgressJobs, "A");
-            MasterListenToSlaveThread listenToSlaveBThread =
+            MasterListenToSlaveThread listenToSlaveB =
                     new MasterListenToSlaveThread(serverSocket, inProgressJobs, "B");
 
-            listenToClientAThread.start();
-            listenToClientBThread.start();
-            listenToSlaveAThread.start();
-            listenToSlaveBThread.start();
+            listenToClientA.start();
+            listenToClientB.start();
+            listenToSlaveA.start();
+            listenToSlaveB.start();
         } catch (Exception e)
         {
             System.err.println("Error starting server: " + e.getMessage());

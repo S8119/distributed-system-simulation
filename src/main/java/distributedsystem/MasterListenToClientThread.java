@@ -11,18 +11,18 @@ public class MasterListenToClientThread extends Thread
 {
     private ServerSocket serverSocket;
     private HashMap<Integer, Job> inProgressJobs;
-    private TimeTracker slaveATime;
-    private TimeTracker slaveBTime;
+    private TimeTracker timeLeftSlaveA;
+    private TimeTracker timeLeftSlaveB;
     private String id;
 
     public MasterListenToClientThread(
             ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs,
-            TimeTracker slaveATime, TimeTracker slaveBTime, String id)
+            TimeTracker timeLeftSlaveA, TimeTracker timeLeftSlaveB, String id)
     {
         this.serverSocket = serverSocket;
         this.inProgressJobs = inProgressJobs;
-        this.slaveATime = slaveATime;
-        this.slaveBTime = slaveBTime;
+        this.timeLeftSlaveA = timeLeftSlaveA;
+        this.timeLeftSlaveB = timeLeftSlaveB;
         this.id = id;
     }
 
@@ -79,48 +79,48 @@ public class MasterListenToClientThread extends Thread
 
     private String findBestSlave(String jobType)
     {
-        long potentialSlaveATime;
-        long potentialSlaveBTime;
-        synchronized (slaveATime)
+        long potentialTimeSlaveA;
+        long potentialTimeSlaveB;
+        synchronized (timeLeftSlaveA)
         {
-            potentialSlaveATime = slaveATime.getTotalTime();
+            potentialTimeSlaveA = timeLeftSlaveA.getTotalTime();
         }
-        synchronized (slaveBTime)
+        synchronized (timeLeftSlaveB)
         {
-            potentialSlaveBTime = slaveBTime.getTotalTime();
+            potentialTimeSlaveB = timeLeftSlaveB.getTotalTime();
         }
         if (jobType.equals("A"))
         {
-            potentialSlaveATime += Slave.OPTIMAL_JOB_PROCESS_TIME;
-            potentialSlaveBTime += Slave.REGULAR_JOB_PROCESS_TIME;
+            potentialTimeSlaveA += Slave.OPTIMAL_JOB_PROCESS_TIME;
+            potentialTimeSlaveB += Slave.REGULAR_JOB_PROCESS_TIME;
         } else
         {
-            potentialSlaveATime += Slave.REGULAR_JOB_PROCESS_TIME;
-            potentialSlaveBTime += Slave.OPTIMAL_JOB_PROCESS_TIME;
+            potentialTimeSlaveA += Slave.REGULAR_JOB_PROCESS_TIME;
+            potentialTimeSlaveB += Slave.OPTIMAL_JOB_PROCESS_TIME;
         }
-        if (potentialSlaveATime <= potentialSlaveBTime)
+        if (potentialTimeSlaveA <= potentialTimeSlaveB)
         {
-            synchronized (slaveATime)
+            synchronized (timeLeftSlaveA)
             {
                 if (jobType.equals("A"))
                 {
-                    slaveATime.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
+                    timeLeftSlaveA.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
                 } else
                 {
-                    slaveATime.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
+                    timeLeftSlaveA.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
                 }
             }
             return "A";
         } else
         {
-            synchronized (slaveBTime)
+            synchronized (timeLeftSlaveB)
             {
                 if (jobType.equals("A"))
                 {
-                    slaveBTime.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
+                    timeLeftSlaveB.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
                 } else
                 {
-                    slaveBTime.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
+                    timeLeftSlaveB.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
                 }
             }
             return "B";
