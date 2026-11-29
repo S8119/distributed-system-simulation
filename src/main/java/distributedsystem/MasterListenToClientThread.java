@@ -11,11 +11,19 @@ public class MasterListenToClientThread extends Thread
 {
     private ServerSocket serverSocket;
     private HashMap<Integer, Job> inProgressJobs;
+    private TimeTracker timeLeftSlaveA;
+    private TimeTracker timeLeftSlaveB;
+    private String id;
 
-    public MasterListenToClientThread(ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs)
+    public MasterListenToClientThread(
+            ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs,
+            TimeTracker timeLeftSlaveA, TimeTracker timeLeftSlaveB, String id)
     {
         this.serverSocket = serverSocket;
         this.inProgressJobs = inProgressJobs;
+        this.timeLeftSlaveA = timeLeftSlaveA;
+        this.timeLeftSlaveB = timeLeftSlaveB;
+        this.id = id;
     }
 
     public void run()
@@ -48,19 +56,18 @@ public class MasterListenToClientThread extends Thread
                     System.exit(1);
                 }
 
-                synchronized (inProgressJobs)
-                {
-                    Job inProgressJob = new Job(jobType, jobNumber, clientMessage);
-                    inProgressJobs.put(jobNumber, inProgressJob);
-                }
-
                 String slaveToUse = findBestSlave(jobType);
+                Job inProgressJob = new Job(jobType, jobNumber, id, slaveToUse);
                 if (slaveToUse.equals("A"))
                 {
-                    slaveAWriter.println(clientMessage);
+                    slaveAWriter.println(inProgressJob);
                 } else if (slaveToUse.equals("B"))
                 {
-                    slaveBWriter.println(clientMessage);
+                    slaveBWriter.println(inProgressJob);
+                }
+                synchronized (inProgressJobs)
+                {
+                    inProgressJobs.put(jobNumber, inProgressJob);
                 }
             }
         } catch (Exception e)
@@ -72,14 +79,50 @@ public class MasterListenToClientThread extends Thread
 
     private String findBestSlave(String jobType)
     {
-        // Implement logic to determine which slave to use based on job type and current load
-        // For simplicity, we can just return "A" or "B" based on some criteria
-        // This is a placeholder implementation
+        long potentialTimeSlaveA;
+        long potentialTimeSlaveB;
+        synchronized (timeLeftSlaveA)
+        {
+            potentialTimeSlaveA = timeLeftSlaveA.getTotalTime();
+        }
+        synchronized (timeLeftSlaveB)
+        {
+            potentialTimeSlaveB = timeLeftSlaveB.getTotalTime();
+        }
         if (jobType.equals("A"))
         {
+            potentialTimeSlaveA += Slave.OPTIMAL_JOB_PROCESS_TIME;
+            potentialTimeSlaveB += Slave.REGULAR_JOB_PROCESS_TIME;
+        } else
+        {
+            potentialTimeSlaveA += Slave.REGULAR_JOB_PROCESS_TIME;
+            potentialTimeSlaveB += Slave.OPTIMAL_JOB_PROCESS_TIME;
+        }
+        if (potentialTimeSlaveA <= potentialTimeSlaveB)
+        {
+            synchronized (timeLeftSlaveA)
+            {
+                if (jobType.equals("A"))
+                {
+                    timeLeftSlaveA.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
+                } else
+                {
+                    timeLeftSlaveA.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
+                }
+            }
             return "A";
         } else
         {
+            synchronized (timeLeftSlaveB)
+            {
+                if (jobType.equals("A"))
+                {
+                    timeLeftSlaveB.addTime(Slave.REGULAR_JOB_PROCESS_TIME);
+                } else
+                {
+                    timeLeftSlaveB.addTime(Slave.OPTIMAL_JOB_PROCESS_TIME);
+                }
+            }
             return "B";
         }
     }

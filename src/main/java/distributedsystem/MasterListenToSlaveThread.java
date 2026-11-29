@@ -11,11 +11,13 @@ public class MasterListenToSlaveThread extends Thread
 {
     private ServerSocket serverSocket;
     private HashMap<Integer, Job> inProgressJobs;
+    private String id;
 
-    public MasterListenToSlaveThread(ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs)
+    public MasterListenToSlaveThread(ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs, String id)
     {
         this.serverSocket = serverSocket;
         this.inProgressJobs = inProgressJobs;
+        this.id = id;
     }
 
     public void run()
@@ -30,11 +32,11 @@ public class MasterListenToSlaveThread extends Thread
             String slaveMessage;
             while ((slaveMessage = reader.readLine()) != null)
             {
-                // Arbitrary initialization to avoid compilation error, will be set in the try-catch block below
+                String[] jobParts = slaveMessage.split(";"); // Type;JobNumber;Client;AssignedSlave
                 int jobNumber = 0;
                 try
                 {
-                    jobNumber = Integer.parseInt(slaveMessage.substring(1));
+                    jobNumber = Integer.parseInt(jobParts[1]);
                 } catch (NumberFormatException e)
                 {
                     System.err.println("Job number must be an integer.");

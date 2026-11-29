@@ -10,10 +10,10 @@ public class Slave
     private String optimalJob;
     private Queue<Job> waitingJobs;
 
-    private static final long OPTIMAL_JOB_PROCESS_TIME = 2000;
-    private static final long REGULAR_JOB_PROCESS_TIME = 10000;
+    static final long OPTIMAL_JOB_PROCESS_TIME = 2000;
+    static final long REGULAR_JOB_PROCESS_TIME = 10000;
 
-    Slave(String optimalJob) {
+    Slave(String optimalJob, TimeTracker slaveTime) {
         this.optimalJob = optimalJob;
         waitingJobs = new LinkedBlockingQueue<>();
     }
