@@ -25,17 +25,17 @@ public class SlaveListenToMasterThread extends Thread {
                 PrintWriter writer = // stream to send text request to server
                         new PrintWriter(slaveSocket.getOutputStream(), true)
         ) {
-            String serverResponse;
-            while ((serverResponse = responseReader.readLine()) != null) {
-                System.out.println("Received job: " + serverResponse);
+            String assignedJob;
+            while ((assignedJob = responseReader.readLine()) != null) {
+                System.out.println("Received job: " + assignedJob);
 
-                String jobType = serverResponse.substring(0, 1);
+                String jobType = assignedJob.substring(0, 1);
                 if (!jobType.equals(whichSlave)) {
                     sleep(10000); // Simulate slow processing for slower slave type
                 } else {
                     sleep(2000); // Simulate fast processing for faster slave type
                 }
-                writer.println(serverResponse);
+                writer.println(assignedJob);
             }
         } catch (Exception e) {
             System.err.println("Error in SlaveListenToMasterThread: " + e.getMessage());

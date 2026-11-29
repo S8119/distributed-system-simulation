@@ -13,15 +13,17 @@ public class MasterListenToClientThread extends Thread
     private HashMap<Integer, Job> inProgressJobs;
     private TimeTracker slaveATime;
     private TimeTracker slaveBTime;
+    private String id;
 
     public MasterListenToClientThread(
             ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs,
-            TimeTracker slaveATime, TimeTracker slaveBTime)
+            TimeTracker slaveATime, TimeTracker slaveBTime, String id)
     {
         this.serverSocket = serverSocket;
         this.inProgressJobs = inProgressJobs;
         this.slaveATime = slaveATime;
         this.slaveBTime = slaveBTime;
+        this.id = id;
     }
 
     public void run()
@@ -55,22 +57,17 @@ public class MasterListenToClientThread extends Thread
                 }
 
                 String slaveToUse = findBestSlave(jobType);
+                Job inProgressJob = new Job(jobType, jobNumber, id, slaveToUse);
                 if (slaveToUse.equals("A"))
                 {
-                    slaveAWriter.println(clientMessage);
-                    synchronized (inProgressJobs)
-                    {
-                        Job inProgressJob = new Job(jobType, jobNumber, clientMessage, "A");
-                        inProgressJobs.put(jobNumber, inProgressJob);
-                    }
+                    slaveAWriter.println(inProgressJob);
                 } else if (slaveToUse.equals("B"))
                 {
-                    slaveBWriter.println(clientMessage);
-                    synchronized (inProgressJobs)
-                    {
-                        Job inProgressJob = new Job(jobType, jobNumber, clientMessage, "B");
-                        inProgressJobs.put(jobNumber, inProgressJob);
-                    }
+                    slaveBWriter.println(inProgressJob);
+                }
+                synchronized (inProgressJobs)
+                {
+                    inProgressJobs.put(jobNumber, inProgressJob);
                 }
             }
         } catch (Exception e)

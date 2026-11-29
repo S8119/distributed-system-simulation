@@ -33,13 +33,20 @@ public class Master
 
         try (ServerSocket serverSocket = new ServerSocket(portNumber))
         {
-            MasterListenToClientThread masterListenToClientThread =
-                    new MasterListenToClientThread(serverSocket, inProgressJobs, slaveATime, slaveBTime);
-            masterListenToClientThread.start();
+            MasterListenToClientThread listenToClientAThread =
+                    new MasterListenToClientThread(serverSocket, inProgressJobs, slaveATime, slaveBTime, "A");
+            MasterListenToClientThread listenToClientBThread =
+                    new MasterListenToClientThread(serverSocket, inProgressJobs, slaveATime, slaveBTime, "B");
 
-            MasterListenToSlaveThread masterListenToSlaveThread =
-                    new MasterListenToSlaveThread(serverSocket, inProgressJobs);
-            masterListenToSlaveThread.start();
+            MasterListenToSlaveThread listenToSlaveAThread =
+                    new MasterListenToSlaveThread(serverSocket, inProgressJobs, "A");
+            MasterListenToSlaveThread listenToSlaveBThread =
+                    new MasterListenToSlaveThread(serverSocket, inProgressJobs, "B");
+
+            listenToClientAThread.start();
+            listenToClientBThread.start();
+            listenToSlaveAThread.start();
+            listenToSlaveBThread.start();
         } catch (Exception e)
         {
             System.err.println("Error starting server: " + e.getMessage());

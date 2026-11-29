@@ -40,6 +40,6 @@ public class Job
     @Override
     public String toString()
     {
-        return type + id;
+        return type + ";" + id + ";" + client + ";" + assignedSlave;
     }
 }
