@@ -37,16 +37,26 @@ public class Master
                     new MasterListenToClientThread(serverSocket, inProgressJobs, timeLeftSlaveA, timeLeftSlaveB, "A");
             MasterListenToClientThread listenToClientB =
                     new MasterListenToClientThread(serverSocket, inProgressJobs, timeLeftSlaveA, timeLeftSlaveB, "B");
+            listenToClientA.start();
+            listenToClientB.start();
 
             MasterListenToSlaveThread listenToSlaveA =
                     new MasterListenToSlaveThread(serverSocket, inProgressJobs, "A");
             MasterListenToSlaveThread listenToSlaveB =
                     new MasterListenToSlaveThread(serverSocket, inProgressJobs, "B");
-
-            listenToClientA.start();
-            listenToClientB.start();
             listenToSlaveA.start();
             listenToSlaveB.start();
+
+            try
+            {
+                listenToClientA.join();
+                listenToClientB.join();
+                listenToSlaveA.join();
+                listenToSlaveB.join();
+            } catch (InterruptedException e)
+            {
+                System.err.println("Thread interrupted: " + e.getMessage());
+            }
         } catch (Exception e)
         {
             System.err.println("Error starting server: " + e.getMessage());
