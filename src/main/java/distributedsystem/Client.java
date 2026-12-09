@@ -9,7 +9,7 @@ public class Client
     {
 
         // We are assuming that the user will provide the host name and port number as command line arguments
-        if (args.length != 3 || (!args[2].equals("A") && !args[2].equals("B")) )
+        if (args.length != 3 || (!args[2].equals("A") && !args[2].equals("B")))
         {
             System.err.println(
                     "Usage: java distributedsystem.Client <host name> <port number> <client id (A or B)>");
@@ -24,8 +24,7 @@ public class Client
         try
         {
             portNumber = Integer.parseInt(args[1]);
-        }
-        catch (NumberFormatException e)
+        } catch (NumberFormatException e)
         {
             System.err.println("Port number must be an integer.");
             System.exit(1);
@@ -43,8 +42,7 @@ public class Client
 
             clientJobReceiverThread.join();
             clientListenToServerThread.join();
-        }
-        catch (InterruptedException e)
+        } catch (InterruptedException e)
         {
             throw new RuntimeException(e);
         }
