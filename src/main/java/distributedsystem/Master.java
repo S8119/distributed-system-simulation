@@ -2,6 +2,10 @@ package distributedsystem;
 
 import java.net.ServerSocket;
 import java.util.HashMap;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
 
 public class Master
 {
@@ -27,7 +31,7 @@ public class Master
             System.exit(1);
         }
 
-        HashMap<Integer, Job> inProgressJobs = new HashMap<>();
+        HashMap<String, Job> inProgressJobs = new HashMap<>();
         TimeTracker timeLeftSlaveA = new TimeTracker();
         TimeTracker timeLeftSlaveB = new TimeTracker();
 
