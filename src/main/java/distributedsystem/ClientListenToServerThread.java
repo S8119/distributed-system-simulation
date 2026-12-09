@@ -16,7 +16,6 @@ public class ClientListenToServerThread extends Thread
     public void run()
     {
         try (
-                clientSocket;
                 BufferedReader responseReader = // stream to read text response from server
                         new BufferedReader(
                                 new InputStreamReader(clientSocket.getInputStream()));

@@ -1,5 +1,6 @@
 package distributedsystem;
 
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.Queue;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -68,8 +69,12 @@ public class Slave
 
         try (Socket clientSocket = new Socket(hostName, portNumber))
         {
+            PrintWriter idWriter = new PrintWriter(clientSocket.getOutputStream(), true);
+            idWriter.println("SLAVE:" + args[0]);
+
             SlaveListenToMasterThread slaveListenToMasterThread = new SlaveListenToMasterThread(clientSocket, args[0]);
             slaveListenToMasterThread.start();
+            slaveListenToMasterThread.join();
         } catch (Exception e)
         {
             System.err.println("Error connecting to master: " + e.getMessage());
