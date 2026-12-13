@@ -1,4 +1,8 @@
 # Distributed System Simulation
+Shulamit Khayyat
+Efrat Kreslavskiy
+Naava (Plotnick) Green
+
 This project simulates a distributed job-processing system using separate applications that communicate over sockets.
 
 
