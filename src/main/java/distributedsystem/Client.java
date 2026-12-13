@@ -9,10 +9,10 @@ public class Client
     {
 
         // We are assuming that the user will provide the host name and port number as command line arguments
-        if (args.length != 2)
+        if (args.length != 3 || (!args[2].equals("A") && !args[2].equals("B")))
         {
             System.err.println(
-                    "Usage: java distributedsystem.Client <host name> <port number>");
+                    "Usage: java distributedsystem.Client <host name> <port number> <client id (A or B)>");
             System.exit(1);
         }
 
@@ -31,11 +31,20 @@ public class Client
         }
         try (Socket clientSocket = new Socket(hostName, portNumber))
         {
+            PrintWriter idWriter = new PrintWriter(clientSocket.getOutputStream(), true);
+            idWriter.println("CLIENT:" + args[2]);
+
             ClientJobReceiverThread clientJobReceiverThread = new ClientJobReceiverThread(clientSocket);
             ClientListenToServerThread clientListenToServerThread = new ClientListenToServerThread(clientSocket);
 
             clientJobReceiverThread.start();
             clientListenToServerThread.start();
+
+            clientJobReceiverThread.join();
+            clientListenToServerThread.join();
+        } catch (InterruptedException e)
+        {
+            throw new RuntimeException(e);
         }
     }
 }

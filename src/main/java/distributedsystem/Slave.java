@@ -1,5 +1,6 @@
 package distributedsystem;
 
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.Queue;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -10,8 +11,8 @@ public class Slave
     private String optimalJob;
     private Queue<Job> waitingJobs;
 
-    static final long OPTIMAL_JOB_PROCESS_TIME = 2000;
-    static final long REGULAR_JOB_PROCESS_TIME = 10000;
+    static final int OPTIMAL_JOB_PROCESS_TIME = 2000;
+    static final int REGULAR_JOB_PROCESS_TIME = 10000;
 
     Slave(String optimalJob, TimeTracker slaveTime) {
         this.optimalJob = optimalJob;
@@ -68,8 +69,12 @@ public class Slave
 
         try (Socket clientSocket = new Socket(hostName, portNumber))
         {
+            PrintWriter idWriter = new PrintWriter(clientSocket.getOutputStream(), true);
+            idWriter.println("SLAVE:" + args[0]);
+
             SlaveListenToMasterThread slaveListenToMasterThread = new SlaveListenToMasterThread(clientSocket, args[0]);
             slaveListenToMasterThread.start();
+            slaveListenToMasterThread.join();
         } catch (Exception e)
         {
             System.err.println("Error connecting to master: " + e.getMessage());

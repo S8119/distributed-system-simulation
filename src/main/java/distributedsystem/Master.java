@@ -2,6 +2,10 @@ package distributedsystem;
 
 import java.net.ServerSocket;
 import java.util.HashMap;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
 
 public class Master
 {
@@ -27,23 +31,67 @@ public class Master
             System.exit(1);
         }
 
-        HashMap<Integer, Job> inProgressJobs = new HashMap<>();
+        HashMap<String, Job> inProgressJobs = new HashMap<>();
         TimeTracker timeLeftSlaveA = new TimeTracker();
         TimeTracker timeLeftSlaveB = new TimeTracker();
 
         try (ServerSocket serverSocket = new ServerSocket(portNumber))
         {
+            Socket clientAsocket = null;
+            Socket clientBsocket = null;
+            Socket slaveAsocket  = null;
+            Socket slaveBsocket  = null;
+            PrintWriter clientAwriter = null;
+            PrintWriter clientBwriter = null;
+            PrintWriter slaveAwriter = null;
+            PrintWriter slaveBwriter = null;
+
+            int connected = 0;
+            while (connected < 4)
+            {
+                Socket socket = serverSocket.accept();
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+
+                String clientOrSlaveId = in.readLine();
+                if ("CLIENT:A".equals(clientOrSlaveId) && clientAsocket == null)
+                {
+                    clientAsocket = socket;
+                    clientAwriter = out;
+                    connected++;
+                } else if ("CLIENT:B".equals(clientOrSlaveId) && clientBsocket == null)
+                {
+                    clientBsocket = socket;
+                    clientBwriter = out;
+                    connected++;
+                } else if ("SLAVE:A".equals(clientOrSlaveId) && slaveAsocket == null)
+                {
+                    slaveAsocket = socket;
+                    slaveAwriter = out;
+                    connected++;
+                } else if ("SLAVE:B".equals(clientOrSlaveId) && slaveBsocket == null)
+                {
+                    slaveBsocket = socket;
+                    slaveBwriter = out;
+                    connected++;
+                }
+            }
+
             MasterListenToClientThread listenToClientA =
-                    new MasterListenToClientThread(serverSocket, inProgressJobs, timeLeftSlaveA, timeLeftSlaveB, "A");
+                    new MasterListenToClientThread(clientAsocket, slaveAwriter, slaveBwriter, inProgressJobs,
+                            timeLeftSlaveA, timeLeftSlaveB, "A");
             MasterListenToClientThread listenToClientB =
-                    new MasterListenToClientThread(serverSocket, inProgressJobs, timeLeftSlaveA, timeLeftSlaveB, "B");
+                    new MasterListenToClientThread(clientBsocket, slaveAwriter, slaveBwriter, inProgressJobs,
+                            timeLeftSlaveA, timeLeftSlaveB, "B");
             listenToClientA.start();
             listenToClientB.start();
 
             MasterListenToSlaveThread listenToSlaveA =
-                    new MasterListenToSlaveThread(serverSocket, inProgressJobs, "A");
+                    new MasterListenToSlaveThread(slaveAsocket, clientAwriter, clientBwriter,
+                            inProgressJobs, timeLeftSlaveA, "A");
             MasterListenToSlaveThread listenToSlaveB =
-                    new MasterListenToSlaveThread(serverSocket, inProgressJobs, "B");
+                    new MasterListenToSlaveThread(slaveBsocket, clientAwriter, clientBwriter, inProgressJobs,
+                            timeLeftSlaveB, "B");
             listenToSlaveA.start();
             listenToSlaveB.start();
 

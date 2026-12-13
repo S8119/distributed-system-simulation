@@ -9,17 +9,29 @@ import java.util.HashMap;
 
 public class MasterListenToClientThread extends Thread
 {
-    private ServerSocket serverSocket;
-    private HashMap<Integer, Job> inProgressJobs;
+    private static int nextJobId = 1;
+
+    private static synchronized int getNextJobId()
+    {
+        return nextJobId++;
+    }
+
+    private Socket clientSocket;
+    private PrintWriter slaveAwriter;
+    private PrintWriter slaveBwriter;
+    private HashMap<String, Job> inProgressJobs;
     private TimeTracker timeLeftSlaveA;
     private TimeTracker timeLeftSlaveB;
     private String id;
 
     public MasterListenToClientThread(
-            ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs,
+            Socket clientSocket, PrintWriter slaveAwriter, PrintWriter slaveBwriter,
+            HashMap<String, Job> inProgressJobs,
             TimeTracker timeLeftSlaveA, TimeTracker timeLeftSlaveB, String id)
     {
-        this.serverSocket = serverSocket;
+        this.clientSocket = clientSocket;
+        this.slaveAwriter = slaveAwriter;
+        this.slaveBwriter = slaveBwriter;
         this.inProgressJobs = inProgressJobs;
         this.timeLeftSlaveA = timeLeftSlaveA;
         this.timeLeftSlaveB = timeLeftSlaveB;
@@ -28,46 +40,42 @@ public class MasterListenToClientThread extends Thread
 
     public void run()
     {
-        try (
-                Socket clientSocket = serverSocket.accept();
-                PrintWriter slaveAWriter = new PrintWriter(clientSocket.getOutputStream(), true);
-                PrintWriter slaveBWriter = new PrintWriter(clientSocket.getOutputStream(), true);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()))
-                )
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())))
         {
             String clientMessage;
             while ((clientMessage = reader.readLine()) != null)
             {
-                String jobType = clientMessage.substring(0, 1);
+                String jobType = clientMessage.trim();
                 if (!jobType.equals("A") && !jobType.equals("B"))
                 {
                     System.err.println("Job type must be either A or B.");
-                    System.exit(1);
+                    continue;
                 }
 
-                // Arbitrary initialization to avoid compilation error, will be set in the try-catch block below
-                int jobNumber = 0;
-                try
-                {
-                    jobNumber = Integer.parseInt(clientMessage.substring(1));
-                } catch (NumberFormatException e)
-                {
-                    System.err.println("Job number must be an integer.");
-                    System.exit(1);
-                }
+                int jobNumber = getNextJobId();       // 1, 2, etc.
+                String jobKey = jobType + jobNumber;  // "A1", "B2", etc.
 
                 String slaveToUse = findBestSlave(jobType);
                 Job inProgressJob = new Job(jobType, jobNumber, id, slaveToUse);
-                if (slaveToUse.equals("A"))
-                {
-                    slaveAWriter.println(inProgressJob);
-                } else if (slaveToUse.equals("B"))
-                {
-                    slaveBWriter.println(inProgressJob);
-                }
+
                 synchronized (inProgressJobs)
                 {
-                    inProgressJobs.put(jobNumber, inProgressJob);
+                    inProgressJobs.put(jobKey, inProgressJob);
+                }
+
+                if (slaveToUse.equals("A"))
+                {
+                    synchronized (slaveAwriter)
+                    {
+                        slaveAwriter.println(inProgressJob);
+                    }
+                }
+                else if (slaveToUse.equals("B"))
+                {
+                    synchronized (slaveBwriter)
+                    {
+                        slaveBwriter.println(inProgressJob);
+                    }
                 }
             }
         } catch (Exception e)

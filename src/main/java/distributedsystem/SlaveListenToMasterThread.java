@@ -18,7 +18,6 @@ public class SlaveListenToMasterThread extends Thread {
 
     public void run() {
         try (
-                slaveSocket;
                 BufferedReader responseReader = // stream to read text response from server
                         new BufferedReader(
                                 new InputStreamReader(slaveSocket.getInputStream()));
