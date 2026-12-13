@@ -34,6 +34,6 @@ Threads (ListenerThread and TransmitterThread Thread Classes)
 
 Contributors:
 
-Shulamit Khayyat
-Efrat Kreslavskiy
-Naava (Plotnick) Green
+- Shulamit Khayyat
+- Efrat Kreslavskiy
+- Naava (Plotnick) Green
