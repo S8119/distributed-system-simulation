@@ -37,8 +37,10 @@ public class Master
 
         try (ServerSocket serverSocket = new ServerSocket(portNumber))
         {
-            Socket clientAsocket = null, clientBsocket = null;
-            Socket slaveAsocket  = null, slaveBsocket  = null;
+            Socket clientAsocket = null;
+            Socket clientBsocket = null;
+            Socket slaveAsocket  = null;
+            Socket slaveBsocket  = null;
             PrintWriter clientAwriter = null;
             PrintWriter clientBwriter = null;
             PrintWriter slaveAwriter = null;
@@ -57,20 +59,17 @@ public class Master
                     clientAsocket = socket;
                     clientAwriter = out;
                     connected++;
-                }
-                else if ("CLIENT:B".equals(clientOrSlaveId) && clientBsocket == null)
+                } else if ("CLIENT:B".equals(clientOrSlaveId) && clientBsocket == null)
                 {
                     clientBsocket = socket;
                     clientBwriter = out;
                     connected++;
-                }
-                else if ("SLAVE:A".equals(clientOrSlaveId) && slaveAsocket == null)
+                } else if ("SLAVE:A".equals(clientOrSlaveId) && slaveAsocket == null)
                 {
                     slaveAsocket = socket;
                     slaveAwriter = out;
                     connected++;
-                }
-                else if ("SLAVE:B".equals(clientOrSlaveId) && slaveBsocket == null)
+                } else if ("SLAVE:B".equals(clientOrSlaveId) && slaveBsocket == null)
                 {
                     slaveBsocket = socket;
                     slaveBwriter = out;

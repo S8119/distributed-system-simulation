@@ -41,8 +41,7 @@ public class MasterListenToSlaveThread extends Thread
                 try
                 {
                     jobNumber = Integer.parseInt(jobParts[1]);
-                }
-                catch (NumberFormatException e)
+                } catch (NumberFormatException e)
                 {
                     System.err.println("Job number must be an integer.");
                     System.exit(1);
@@ -61,8 +60,7 @@ public class MasterListenToSlaveThread extends Thread
                     if (jobType.equals(id))
                     {
                         timeSpent = Slave.OPTIMAL_JOB_PROCESS_TIME;
-                    }
-                    else
+                    } else
                     {
                         timeSpent = Slave.REGULAR_JOB_PROCESS_TIME;
                     }
