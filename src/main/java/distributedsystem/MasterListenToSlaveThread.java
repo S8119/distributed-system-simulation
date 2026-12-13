@@ -9,54 +9,82 @@ import java.util.HashMap;
 
 public class MasterListenToSlaveThread extends Thread
 {
-    private ServerSocket serverSocket;
-    private HashMap<Integer, Job> inProgressJobs;
+    private Socket slaveSocket;
+    private final PrintWriter clientAwriter;
+    private final PrintWriter clientBwriter;
+    private final HashMap<String, Job> inProgressJobs;
+    private TimeTracker timeLeftSlave;
     private String id;
 
-    public MasterListenToSlaveThread(ServerSocket serverSocket, HashMap<Integer, Job> inProgressJobs, String id)
+    public MasterListenToSlaveThread(Socket slaveSocket, PrintWriter clientAwriter, PrintWriter clientBwriter,
+                                     HashMap<String, Job> inProgressJobs, TimeTracker timeLeftSlave, String id)
     {
-        this.serverSocket = serverSocket;
+        this.slaveSocket = slaveSocket;
+        this.clientAwriter = clientAwriter;
+        this.clientBwriter = clientBwriter;
         this.inProgressJobs = inProgressJobs;
+        this.timeLeftSlave = timeLeftSlave;
         this.id = id;
     }
 
     public void run()
     {
-        try (
-                Socket slaveSocket = serverSocket.accept();
-                PrintWriter clientAWriter = new PrintWriter(slaveSocket.getOutputStream(), true);
-                PrintWriter clientBWriter = new PrintWriter(slaveSocket.getOutputStream(), true);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(slaveSocket.getInputStream()))
-        )
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(slaveSocket.getInputStream())))
         {
             String slaveMessage;
             while ((slaveMessage = reader.readLine()) != null)
             {
                 String[] jobParts = slaveMessage.split(";"); // Type;JobNumber;Client;AssignedSlave
+                String jobType = jobParts[0];
                 int jobNumber = 0;
+
                 try
                 {
                     jobNumber = Integer.parseInt(jobParts[1]);
-                } catch (NumberFormatException e)
+                }
+                catch (NumberFormatException e)
                 {
                     System.err.println("Job number must be an integer.");
                     System.exit(1);
                 }
 
+                String jobKey = jobType + jobNumber; // "A1", "B2", etc.
                 Job completedJob;
                 synchronized (inProgressJobs)
                 {
-                    completedJob = inProgressJobs.remove(jobNumber);
+                    completedJob = inProgressJobs.remove(jobKey);
                 }
+
                 if (completedJob != null)
                 {
+                    int timeSpent;
+                    if (jobType.equals(id))
+                    {
+                        timeSpent = Slave.OPTIMAL_JOB_PROCESS_TIME;
+                    }
+                    else
+                    {
+                        timeSpent = Slave.REGULAR_JOB_PROCESS_TIME;
+                    }
+
+                    synchronized (timeLeftSlave)
+                    {
+                        timeLeftSlave.subtractTime(timeSpent);
+                    }
+
                     String client = completedJob.getClient();
                     if (client.equals("A"))
                     {
-                        clientAWriter.println(slaveMessage);
+                        synchronized (clientAwriter)
+                        {
+                            clientAwriter.println("Completed: " + slaveMessage);
+                        }
                     } else if (client.equals("B"))
                     {
-                        clientBWriter.println(slaveMessage);
+                        synchronized (clientBwriter)
+                        {
+                            clientBwriter.println("Completed: " + slaveMessage);
+                        }
                     }
                 }
             }

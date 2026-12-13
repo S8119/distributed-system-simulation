@@ -10,12 +10,10 @@ import java.net.UnknownHostException;
 public class ClientJobReceiverThread extends Thread
 {
     private final Socket clientSocket;
-    private int nextIdNumber;
 
     public ClientJobReceiverThread(Socket clientSocket)
     {
         this.clientSocket = clientSocket;
-        nextIdNumber = 1;
     }
 
     public void run()
@@ -33,9 +31,7 @@ public class ClientJobReceiverThread extends Thread
                 userInput = userInput.toUpperCase();
                 if (userInput.equals("A") || userInput.equals("B"))
                 {
-                    String jobName = userInput + nextIdNumber;
-                    nextIdNumber++;
-                    requestWriter.println(jobName); // send request to server
+                    requestWriter.println(userInput); // send request to server
                 } else
                 {
                     System.out.println("Invalid input. Please enter 'A' or 'B'.");

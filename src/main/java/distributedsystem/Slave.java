@@ -11,8 +11,8 @@ public class Slave
     private String optimalJob;
     private Queue<Job> waitingJobs;
 
-    static final long OPTIMAL_JOB_PROCESS_TIME = 2000;
-    static final long REGULAR_JOB_PROCESS_TIME = 10000;
+    static final int OPTIMAL_JOB_PROCESS_TIME = 2000;
+    static final int REGULAR_JOB_PROCESS_TIME = 10000;
 
     Slave(String optimalJob, TimeTracker slaveTime) {
         this.optimalJob = optimalJob;
