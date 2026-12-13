@@ -59,21 +59,25 @@ public class Master
                     clientAsocket = socket;
                     clientAwriter = out;
                     connected++;
+                    System.out.println("Connected: " + clientOrSlaveId);
                 } else if ("CLIENT:B".equals(clientOrSlaveId) && clientBsocket == null)
                 {
                     clientBsocket = socket;
                     clientBwriter = out;
                     connected++;
+                    System.out.println("Connected: " + clientOrSlaveId);
                 } else if ("SLAVE:A".equals(clientOrSlaveId) && slaveAsocket == null)
                 {
                     slaveAsocket = socket;
                     slaveAwriter = out;
                     connected++;
+                    System.out.println("Connected: " + clientOrSlaveId);
                 } else if ("SLAVE:B".equals(clientOrSlaveId) && slaveBsocket == null)
                 {
                     slaveBsocket = socket;
                     slaveBwriter = out;
                     connected++;
+                    System.out.println("Connected: " + clientOrSlaveId);
                 }
             }
 
