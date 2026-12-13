@@ -12,14 +12,15 @@ The project uses multiple threads, shared memory, and locking so jobs and status
 Each step is printed to the console to demonstrate accurate communication throughout the program.
 
 Notes:
-1 Master Program - needs threads for constantly checking for new jobs and sending them to the slaves
-Slave program - 2 instances
+Master - needs threads for constantly checking for new jobs, assigning ids and sending them to the slaves
+
+Slaves - 2 instances
 - waits at better job for 2 seconds and other for 10 seconds 
 Job types A and B (coordinated better at specific jobs Slave A and Slave B respectivley )
-- Jobs are not a class just a string with either A or B and name (Ex: "Job 75: A")
+- Jobs are not a class just a string with either A or B and name (Ex: "Job of Type A, Id 7: A7")
 
 Clients 
-- gets the jobs from user and assigns IDs 
+- gets the jobs from user
 - ability to send jobs to server 
 - get back messages from the server that says done
 - informs the user the job is done
