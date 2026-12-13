@@ -1,8 +1,4 @@
 # Distributed System Simulation
-Shulamit Khayyat
-Efrat Kreslavskiy
-Naava (Plotnick) Green
-
 This project simulates a distributed job-processing system using separate applications that communicate over sockets.
 
 
@@ -35,3 +31,10 @@ Threads (ListenerThread and TransmitterThread Thread Classes)
 - Master has listening to clients, listening to slaves, transmitting jobs to slaves, transmitting jobs to clients
 - Slaves have processing job threads - part of the job process is to get it from the master and send it back 
 - Clients receive user input, transmit jobs to master, listen from master, transmit to user 
+
+Contributors:
+Shulamit Khayyat
+
+Efrat Kreslavskiy
+
+Naava (Plotnick) Green
