@@ -72,18 +72,19 @@ public class MasterListenToSlaveThread extends Thread
                         timeLeftSlave.subtractTime(timeSpent);
                     }
 
+                    String formatJob = jobKey + " sent to Slave " + id;
                     String client = completedJob.getClient();
                     if (client.equals("A"))
                     {
                         synchronized (clientAwriter)
                         {
-                            clientAwriter.println("Completed: " + slaveMessage);
+                            clientAwriter.println("Completed: " + formatJob);
                         }
                     } else if (client.equals("B"))
                     {
                         synchronized (clientBwriter)
                         {
-                            clientBwriter.println("Completed: " + slaveMessage);
+                            clientBwriter.println("Completed: " + formatJob);
                         }
                     }
                 }
