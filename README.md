@@ -33,8 +33,7 @@ Threads (ListenerThread and TransmitterThread Thread Classes)
 - Clients receive user input, transmit jobs to master, listen from master, transmit to user 
 
 Contributors:
+
 Shulamit Khayyat
-
 Efrat Kreslavskiy
-
 Naava (Plotnick) Green
