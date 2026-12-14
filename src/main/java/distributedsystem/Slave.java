@@ -8,43 +8,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 public class Slave
 {
-    private String optimalJob;
-    private Queue<Job> waitingJobs;
-
     static final int OPTIMAL_JOB_PROCESS_TIME = 2000;
     static final int REGULAR_JOB_PROCESS_TIME = 10000;
-
-    Slave(String optimalJob, TimeTracker slaveTime) {
-        this.optimalJob = optimalJob;
-        waitingJobs = new LinkedBlockingQueue<>();
-    }
-
-    public String getOptimalJob() {
-        return optimalJob;
-    }
-
-    public void beginProcessing() {
-        while (!waitingJobs.isEmpty()) {
-            Job currJob = waitingJobs.remove();
-            String currJobType = currJob.getType();
-
-            try {
-                if (currJobType.equals(optimalJob)) {
-                    System.out.println("Processing job: " + currJob.toString());
-                    Thread.sleep(OPTIMAL_JOB_PROCESS_TIME);
-                } else {
-                    System.out.println("Processing job: " + currJob.toString());
-                    Thread.sleep(REGULAR_JOB_PROCESS_TIME);
-                }
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
-
-    public void addJob(Job newJob) {
-        waitingJobs.add(newJob);
-    }
 
     public static void main(String[] args)
     {
